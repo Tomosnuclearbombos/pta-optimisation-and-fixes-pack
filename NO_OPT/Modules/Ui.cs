@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using BepInEx.Configuration;
+using HarmonyLib;
 
 namespace NO_OPT.Modules;
 
@@ -16,6 +18,7 @@ internal sealed class ConfigurationManagerAttributes
     public bool? HideDefaultButton;
     public bool? HideSettingName;
     public bool? IsAdvanced;
+    public bool? Browsable;
 }
 #pragma warning restore CS0649
 
@@ -53,7 +56,12 @@ internal static class Ui
         Add("Ship distance", Units, "Ships: stop drawing past (m, 0 = as above)", 0, 60000);
         Add("Ground distance", Units, "Ground vehicles: stop drawing past (m, 0 = as above)", 0, 60000);
         Add("Zoom aware", Units, "Keep units when zoomed in");
+        Add("Lighter Effects", Effects, "Lighter distant effects");
+        Add("Hide Old Distant Wrecks", Effects, "Hide old distant wrecks");
+        Add("Lighter Target Camera", Camera, "Lighter target screen");
+        Add("Group Crowded Map Icons", Map, "Group crowded map icons");
         Add("0. Enable Sound Limit", Sound, "More sounds at once");
+        Add("Nearest Sounds First", Sound, "Nearest sounds first");
         Add("1. Sounds At Once", Sound, "Sounds playing at once", 64, 255);
         Add("2. Sounds Tracked", Advanced, "Sounds tracked", 512, 4095);
         Add("Skip screen-only work", Advanced, "Server: skip work nobody sees");
@@ -105,5 +113,43 @@ internal static class Ui
             CustomDrawer = _ => draw()
         };
         config.Bind(category, key, "", new ConfigDescription(description, null, attributes));
+    }
+
+    // Once every setting exists. The menu shows sections in the order their first setting was added, so the entries are put
+    // in menu order, and the sections that are left are numbered 1, 2, 3... The config file is not changed by any of this.
+    // unitsLeftOut: another mod draws the distant units, so those settings would do nothing here and are not shown.
+    internal static void Arrange(ConfigFile config, bool unitsLeftOut)
+    {
+        var entries = (Dictionary<ConfigDefinition, ConfigEntryBase>)AccessTools.Property(typeof(ConfigFile), "Entries").GetValue(config, null);
+        static ConfigurationManagerAttributes? Tag(ConfigEntryBase e) =>
+            e.Description?.Tags?.OfType<ConfigurationManagerAttributes>().FirstOrDefault();
+
+        if (unitsLeftOut)
+            foreach (var e in entries.Values)
+            {
+                var tag = Tag(e);
+                if (tag == null || tag.Category != Units) continue;
+                if (e.Definition.Key == "Zoom aware")   // still used by the effect and wreck distances
+                {
+                    tag.Category = Effects;
+                    tag.DispName = "See effects and wrecks further when zoomed in";
+                    tag.Order = -1;
+                }
+                else tag.Browsable = false;
+            }
+
+        var sorted = entries.OrderBy(p => Tag(p.Value)?.Category ?? "~", StringComparer.Ordinal)
+            .ThenByDescending(p => Tag(p.Value)?.Order ?? 0).ToList();
+        entries.Clear();
+        foreach (var p in sorted) entries.Add(p.Key, p.Value);
+
+        var number = new Dictionary<string, int>(StringComparer.Ordinal);
+        foreach (var p in sorted)
+        {
+            var tag = Tag(p.Value);
+            if (tag?.Category == null || tag.Browsable == false) continue;
+            if (!number.TryGetValue(tag.Category, out int n)) number[tag.Category] = n = number.Count + 1;
+            tag.Category = n + tag.Category.Substring(tag.Category.IndexOf('.'));
+        }
     }
 }

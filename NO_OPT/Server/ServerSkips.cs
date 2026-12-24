@@ -27,7 +27,7 @@ internal sealed class ServerSkips : Part
     private static readonly HashSet<int> Seen = [];
     private static readonly Dictionary<int, bool> TrailRuns = [];
     private static AccessTools.FieldRef<TrailEmitter, ParticleSystem>? _trailSystem;
-    private static bool _skip, _nukeStats;
+    private static bool _skip, _nukeStats, _noOpt;
     private static float _next;
     private static int _fpsSet;
 
@@ -41,6 +41,8 @@ internal sealed class ServerSkips : Part
     {
         _nukeStats = Chainloader.PluginInfos.ContainsKey("anz.nukestats");
         if (_nukeStats) { Plugin.LogInfo("NukeStats is installed: its own switches do the server skips, this part stays idle."); return; }
+        _noOpt = Chainloader.PluginInfos.ContainsKey(Plugin.NoOptimisation);
+        if (_noOpt) { Plugin.LogInfo("NO Optimisation is installed: the visual skips are left to it, the frame target and job workers still apply."); return; }
         try { _trailSystem = AccessTools.FieldRefAccess<TrailEmitter, ParticleSystem>("trailSystem"); }
         catch (Exception e) { Plugin.LogWarning("TrailEmitter.trailSystem not readable, every smoke trail keeps running: " + e.Message); }
         _skip = true;
@@ -66,6 +68,7 @@ internal sealed class ServerSkips : Part
         { Application.targetFrameRate = fps; _fpsSet = fps; }
         if (_workers.Value > 0 && JobsUtility.JobWorkerCount != _workers.Value)
             JobsUtility.JobWorkerCount = Mathf.Clamp(_workers.Value, 1, JobsUtility.JobWorkerMaximumCount);
+        if (_noOpt) return;
         foreach (var unit in UnitRegistry.allUnits)
         {
             if (unit == null || !Seen.Add(unit.GetInstanceID())) continue;

@@ -1,5 +1,6 @@
 using System;
 using BepInEx;
+using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using NO_OPT.Modules;
@@ -10,6 +11,9 @@ namespace NO_OPT;
 [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
 public class Plugin : BaseUnityPlugin
 {
+    // Appulcake's mod. Two mods hiding and showing the same units can leave one invisible, so its jobs are left to it.
+    internal const string NoOptimisation = "Apul.NO_Optimisation";
+
     private static ManualLogSource _log = null!;
     private static ConfigEntry<bool> _debug = null!;
     private ConfigEntry<bool>? _all;
@@ -37,6 +41,8 @@ public class Plugin : BaseUnityPlugin
         _parts.Start();
         if (!server)
             Client.ClientDriver.Create(this, Config);
+        try { Ui.Arrange(Config, Chainloader.PluginInfos.ContainsKey(NoOptimisation)); }
+        catch (Exception e) { LogWarning("The settings menu could not be put in order: " + e.Message); }
     }
 
     private void OnDestroy()

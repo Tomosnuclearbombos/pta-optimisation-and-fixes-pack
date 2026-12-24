@@ -37,6 +37,7 @@ internal sealed class ClientDriver : MonoBehaviour
     private string _result = "";
     private float _resultUntil;
     private GUIStyle? _style;
+    private Readout _readout = null!;
 
     internal static void Create(Plugin host, ConfigFile config)
     {
@@ -63,6 +64,9 @@ internal sealed class ClientDriver : MonoBehaviour
             "The frame rate Auto FPS tries to hold.", new AcceptableValueRange<int>(30, 240));
         Ui.Buttons(config, Ui.Speed, "FPS test", "FPS test", "60 seconds, switching the mod on and off, then the two results.",
             DrawTest);
+        _readout = gameObject.AddComponent<Readout>();
+        _readout.Driver = this;
+        _readout.enabled = false;
         StartCoroutine(AfterEachFrame());
     }
 
@@ -84,6 +88,9 @@ internal sealed class ClientDriver : MonoBehaviour
         _frame = (_frame + 1) % Kept;
         _filled = Mathf.Min(_filled + 1, Kept);
         Adaptive.UpdateZoom();
+        var show = _overlay.Value || _phase >= 0 || ShowResult;
+        if (_readout.enabled != show)
+            _readout.enabled = show;
         if (_phase >= 0)
             StepTest(delta);
         var now = Time.unscaledTime;
@@ -217,11 +224,20 @@ internal sealed class ClientDriver : MonoBehaviour
         }
     }
 
-    private void OnGUI()
+    private bool ShowResult => _result.Length > 0 && Time.unscaledTime < _resultUntil;
+
+    // Unity runs its whole GUI pass for any component with an OnGUI, drawing or not, so the readout is its own component
+    // and only on while there is something to show.
+    private sealed class Readout : MonoBehaviour
     {
-        var showResult = _result.Length > 0 && Time.unscaledTime < _resultUntil;
-        if (!_overlay.Value && _phase < 0 && !showResult)
-            return;
+        internal ClientDriver Driver = null!;
+        private void Awake() => useGUILayout = false;
+        private void OnGUI() { if (Event.current.type == EventType.Repaint) Driver.DrawReadout(); }
+    }
+
+    private void DrawReadout()
+    {
+        var showResult = ShowResult;
         _style ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft, fontSize = 14 };
         var text = new StringBuilder();
         if (_overlay.Value)

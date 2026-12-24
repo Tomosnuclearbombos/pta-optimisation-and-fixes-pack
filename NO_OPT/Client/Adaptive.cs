@@ -7,7 +7,6 @@ internal static class Adaptive
 {
     private static readonly float[] DistanceByLevel = [1f, 0.8f, 0.65f, 0.5f, 0.4f];
     private static readonly float[] EffectsByLevel = [1f, 0.75f, 0.5f, 0.35f, 0.25f];
-    private const float NormalHalfFov = 25f;
 
     internal static int Level { get; private set; }
     internal static float Zoom { get; private set; } = 1f;
@@ -26,8 +25,11 @@ internal static class Adaptive
         var camera = state != null ? state.mainCamera : null;
         if (ZoomAware && camera != null)
         {
+            // zoomed in means narrower than the view the player set, not narrower than some fixed view
+            var normal = Mathf.Clamp(Mathf.Min(PlayerSettings.defaultFoV, PlayerSettings.defaultExternalFoV) * 0.5f, 5f, 80f);
             var half = Mathf.Clamp(camera.fieldOfView * 0.5f, 0.5f, 80f);
-            zoom = Mathf.Clamp(Mathf.Tan(NormalHalfFov * Mathf.Deg2Rad) / Mathf.Tan(half * Mathf.Deg2Rad), 1f, 10f);
+            zoom = Mathf.Clamp(Mathf.Tan(normal * Mathf.Deg2Rad) / Mathf.Tan(half * Mathf.Deg2Rad), 1f, 4f);
+            if (zoom < 1.1f) zoom = 1f;
         }
 
         Zoom = zoom;

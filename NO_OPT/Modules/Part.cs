@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
+using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using HarmonyLib;
 
@@ -27,6 +28,7 @@ internal sealed class PartAttribute : Attribute
     internal string Description { get; } = "";
     public bool Live { get; set; } = true;            // can be switched while the game runs
     public bool FollowsAll { get; set; } = true;      // switched by "Turn the whole mod on"
+    public string LeftTo { get; set; } = "";          // plugin id: with that mod installed, it does this job and this part stays off
 }
 
 internal abstract class Part
@@ -80,7 +82,9 @@ internal abstract class Part
         _undo.Clear();
     }
 
-    private void Refresh() { if (_started) Set(_allowed && (_switch?.Value ?? true)); }
+    internal bool StandsAside => Info.LeftTo.Length > 0 && Chainloader.PluginInfos.ContainsKey(Info.LeftTo);
+
+    private void Refresh() { if (_started) Set(_allowed && !StandsAside && (_switch?.Value ?? true)); }
 
     private void Set(bool on)
     {
@@ -152,6 +156,8 @@ internal sealed class Parts
             catch (Exception e) { Plugin.LogError($"Part {type.Name} could not be set up:\n{e}"); }
         }
         foreach (var p in _parts) p.Begin();
+        foreach (var p in _parts.Where(p => p.StandsAside))
+            Plugin.LogInfo($"{p.Info.LeftTo} is installed: \"{p.Info.Key}\" is left to it");
         int failed = _parts.Sum(p => p.Failed);
         Plugin.LogInfo($"{_parts.Count(p => p.Running)} of {_parts.Count} parts on, {_parts.Sum(p => p.Hooked)} game methods hooked" +
                        (failed > 0 ? $", {failed} hook group(s) FAILED (see the errors above)" : ""));
