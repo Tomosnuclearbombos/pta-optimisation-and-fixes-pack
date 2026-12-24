@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <!-- The game's Managed folder plus BepInEx.dll and 0Harmony.dll. Pass your own with -p:Game_Path=... -->
+        <Game_Path>$(MSBuildThisFileDirectory)../libs</Game_Path>
+
+        <TargetFramework>net48</TargetFramework>
+        <AssemblyName>PTA_Optimisation</AssemblyName>
+        <Product>PTA Optimisation and Fixes Pack</Product>
+        <BepInExPluginGuid>tomo.optimisation</BepInExPluginGuid>
+        <BepInExPluginName>PTA Optimisation and Fixes Pack</BepInExPluginName>
+        <Description>Performance mod for Nuclear Option 0.35, with SoundLimit built in.</Description>
+        <Version>2.5.0</Version>
+        <Authors>TomosBombos</Authors>
+        <RootNamespace>NO_OPT</RootNamespace>
+        <RepositoryType>git</RepositoryType>
+
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+        <LangVersion>latest</LangVersion>
+        <Nullable>enable</Nullable>
+        <DebugType>none</DebugType>
+        <PathMap>$(MSBuildProjectDirectory)=NO_OPT</PathMap>
+        <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+        <GenerateDependencyFile>false</GenerateDependencyFile>
+        <NoWarn>$(NoWarn);CS0436</NoWarn>
+
+        <RestoreAdditionalProjectSources>
+            https://api.nuget.org/v3/index.json;
+            https://nuget.bepinex.dev/v3/index.json
+        </RestoreAdditionalProjectSources>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" ExcludeAssets="runtime"/>
+        <PackageReference Include="BepInEx.Analyzers" Version="1.*" PrivateAssets="all"/>
+        <PackageReference Include="BepInEx.PluginInfoProps" Version="2.*"/>
+        <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.2" PrivateAssets="all"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Reference Include="BepInEx" HintPath="$(Game_Path)/BepInEx.dll" Private="False"/>
+        <Reference Include="0Harmony" HintPath="$(Game_Path)/0Harmony.dll" Private="False"/>
+        <Reference Include="UnityEngine" HintPath="$(Game_Path)/UnityEngine.dll" Private="False"/>
+        <Reference Include="UnityEngine.CoreModule" HintPath="$(Game_Path)/UnityEngine.CoreModule.dll" Private="False"/>
+        <Reference Include="UnityEngine.AnimationModule" HintPath="$(Game_Path)/UnityEngine.AnimationModule.dll" Private="False"/>
+        <Reference Include="UnityEngine.AudioModule" HintPath="$(Game_Path)/UnityEngine.AudioModule.dll" Private="False"/>
+        <Reference Include="UnityEngine.ParticleSystemModule" HintPath="$(Game_Path)/UnityEngine.ParticleSystemModule.dll" Private="False"/>
+        <Reference Include="UnityEngine.PhysicsModule" HintPath="$(Game_Path)/UnityEngine.PhysicsModule.dll" Private="False"/>
+        <Reference Include="UnityEngine.IMGUIModule" HintPath="$(Game_Path)/UnityEngine.IMGUIModule.dll" Private="False"/>
+        <Reference Include="UnityEngine.UIModule" HintPath="$(Game_Path)/UnityEngine.UIModule.dll" Private="False"/>
+        <Reference Include="UnityEngine.TextRenderingModule" HintPath="$(Game_Path)/UnityEngine.TextRenderingModule.dll" Private="False"/>
+        <Reference Include="Assembly-CSharp" HintPath="$(Game_Path)/Assembly-CSharp.dll" Private="False" Publicize="True"/>
+        <Reference Include="Mirage" HintPath="$(Game_Path)/Mirage.dll" Private="False" Publicize="True"/>
+        <Reference Include="Rewired_Core" HintPath="$(Game_Path)/Rewired_Core.dll" Private="False" Publicize="True"/>
+        <Reference Include="Unity.RenderPipelines.Universal.Runtime" HintPath="$(Game_Path)/Unity.RenderPipelines.Universal.Runtime.dll" Private="False"/>
+        <Reference Include="Unity.RenderPipelines.Core.Runtime" HintPath="$(Game_Path)/Unity.RenderPipelines.Core.Runtime.dll" Private="False"/>
+        <Reference Include="UnityEngine.UI" HintPath="$(Game_Path)/UnityEngine.UI.dll" Private="False"/>
+        <Reference Include="Unity.TextMeshPro" HintPath="$(Game_Path)/Unity.TextMeshPro.dll" Private="False"/>
+        <Reference Include="UniTask" HintPath="$(Game_Path)/UniTask.dll" Private="False"/>
+        <Reference Include="Unity.Addressables" HintPath="$(Game_Path)/Unity.Addressables.dll" Private="False"/>
+        <Reference Include="Unity.ResourceManager" HintPath="$(Game_Path)/Unity.ResourceManager.dll" Private="False"/>
+        <Reference Include="com.rlabrecque.steamworks.net" HintPath="$(Game_Path)/com.rlabrecque.steamworks.net.dll" Private="False"/>
+    </ItemGroup>
+</Project>
