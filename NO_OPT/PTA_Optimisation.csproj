@@ -10,7 +10,7 @@
         <BepInExPluginGuid>tomo.optimisation</BepInExPluginGuid>
         <BepInExPluginName>PTA Optimisation and Fixes Pack</BepInExPluginName>
         <Description>Performance mod for Nuclear Option 0.35, with SoundLimit built in.</Description>
-        <Version>2.5.0</Version>
+        <Version>2.5.1</Version>
         <Authors>TomosBombos</Authors>
         <RootNamespace>NO_OPT</RootNamespace>
         <RepositoryType>git</RepositoryType>

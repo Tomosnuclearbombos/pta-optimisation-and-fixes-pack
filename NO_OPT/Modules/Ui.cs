@@ -62,6 +62,7 @@ internal static class Ui
         Add("Group Crowded Map Icons", Map, "Group crowded map icons");
         Add("0. Enable Sound Limit", Sound, "More sounds at once");
         Add("Nearest Sounds First", Sound, "Nearest sounds first");
+        Add("Voice Skips Rank And Number", Sound, "Chat voice: skip rank and player number");
         Add("1. Sounds At Once", Sound, "Sounds playing at once", 64, 255);
         Add("2. Sounds Tracked", Advanced, "Sounds tracked", 512, 4095);
         Add("Skip screen-only work", Advanced, "Server: skip work nobody sees");

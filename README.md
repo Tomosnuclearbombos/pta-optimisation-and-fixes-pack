@@ -14,6 +14,7 @@ Version 2.5 is written from scratch. Versions up to 2.0.1 were built on Appulcak
 - **Effects**: less smoke, dust, mushroom cloud particles and blast and flare light in the distance, and a limit on scorch marks.
 - **Wrecks**: old wrecks far from you are not drawn. They stay solid and show again up close.
 - **Sound**: 255 sounds at once instead of 64, with distant sounds dropped first. If SoundLimit is installed on its own, the pack leaves the sound limit to it.
+- **Chat voice**: chat text to speech says only the player's name, without their rank or player number. Turn it off in the menu to hear them.
 - **Map grouping** (off by default): crowded ground and ship icons on the big map become one icon with a count.
 
 ## With NO Optimisation installed
@@ -32,7 +33,7 @@ The two can be installed together. Both hide distant units, so the pack leaves t
 1. Install [BepInEx 5](https://github.com/BepInEx/BepInEx/releases) (x64, tested with 5.4.23.5) in your Nuclear Option folder and start the game once.
 2. Download `PTA_Optimisation.zip` from the [latest release](https://github.com/Tomosnuclearbombos/pta-optimisation-and-fixes-pack/releases/latest) and unzip it into `BepInEx/plugins/`.
 3. For the F1 settings menu, also unzip [BepInEx ConfigurationManager](https://github.com/BepInEx/BepInEx.ConfigurationManager/releases/latest) (the BepInEx 5 zip) into the Nuclear Option folder.
-4. Remove SoundLimit if you want the built in sound limit, then start the game. `BepInEx/LogOutput.log` shows `6 of 7 parts on, 16 game methods hooked` (7 of 7 with map grouping on, 5 of 7 with NO Optimisation installed).
+4. Remove SoundLimit if you want the built in sound limit, then start the game. `BepInEx/LogOutput.log` shows `7 of 8 parts on, 17 game methods hooked` (8 of 8 with map grouping on, 6 of 8 with NO Optimisation installed).
 
 On Linux with Proton, add `WINEDLLOVERRIDES="winhttp=n,b" %command%` to the game's Steam launch options so BepInEx loads.
 
